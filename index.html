@@ -227,28 +227,88 @@
         Установить persistent cookie (1 год)
       </button>
       <button onclick="setSessionCookie()">Установить session cookie</button>
+      <button onclick="setTemporaryCookie()">
+        Установить временную cookie (60 сек)
+      </button>
       <button onclick="clearAllCookies()">Очистить все cookie</button>
 
       <div class="instructions">
         <h3>ℹ️ Как тестировать Cookies:</h3>
-        <ol>
-          <li>Установи session cookie - проверь появилась в списке</li>
+        <p>
+          <em>Важно:</em> В Android WebView session cookies привязаны к сессии
+          приложения, а не окну браузера. Поведение отличается от
+          Chrome/Firefox.
+        </p>
+
+        <h4>📋 Когда cookies ОСТАЮТСЯ:</h4>
+        <ul>
           <li>
-            <strong>Сценарий 1:</strong> Закрой WebView (кнопка назад), открой
-            снова - session cookie должна ОСТАТЬСЯ
+            <strong>Session:</strong> Закрытие WebView (кнопка назад) — остаётся
           </li>
           <li>
-            <strong>Сценарий 2:</strong> Закрой приложение полностью, открой
-            снова - session cookie должна ОСТАТЬСЯ
+            <strong>Session:</strong> Закрытие приложения (back) — остаётся
+          </li>
+          <li>
+            <strong>Session:</strong> Выгрузка из памяти (swipe из recent apps)
+            — остаётся ✅
+          </li>
+          <li>
+            <strong>Persistent:</strong> Любое закрытие/открытие — остаётся до
+            истечения срока
+          </li>
+        </ul>
+
+        <h4>📋 Когда cookies УДАЛЯЮТСЯ:</h4>
+        <ul>
+          <li>
+            <strong>Session + Persistent:</strong> Очистка данных приложения в
+            настройках Android
+          </li>
+          <li>
+            <strong>Session + Persistent:</strong> Переустановка приложения
+          </li>
+          <li>
+            <strong>Session + Persistent:</strong> Вызов
+            <code>removeAllCookies()</code> из кода
+          </li>
+          <li>
+            <strong>Session + Persistent:</strong> Истечение срока действия
+            (Max-Age/Expires)
+          </li>
+        </ul>
+
+        <h4>🧪 Сценарии тестирования:</h4>
+        <ol>
+          <li>Установи session cookie — проверь появилась в списке</li>
+          <li>
+            <strong>Сценарий 1:</strong> Закрой WebView (кнопка назад), открой
+            снова — session cookie должна ОСТАТЬСЯ ✅
+          </li>
+          <li>
+            <strong>Сценарий 2:</strong> Закрой приложение (back), открой снова
+            — session cookie должна ОСТАТЬСЯ ✅
+          </li>
+          <li>
+            <strong>Сценарий 3:</strong> Выгрузи приложение из памяти (swipe в
+            recent apps), открой снова — session cookie должна ОСТАТЬСЯ ✅
           </li>
           <li>Установи persistent cookie с датой</li>
           <li>
-            <strong>Сценарий 3:</strong> Закрой приложение, подожди час, открой
-            - persistent cookie должна остаться
+            <strong>Сценарий 4:</strong> Закрой приложение, подожди час, открой
+            — persistent cookie должна остаться ✅
           </li>
           <li>
-            <strong>Сценарий 4:</strong> Очисти данные приложения в настройках
-            Android - cookie должны удалиться
+            <strong>Сценарий 5:</strong> Установи временную cookie (Max-Age: 60
+            секунд), подожди >60с, обнови страницу — cookie должна УДАЛИТЬСЯ ❌
+          </li>
+          <li>
+            <strong>Сценарий 6:</strong> Убить приложение (force stop в
+            настройках Android или системный low memory killer) — session cookie
+            должна остаться ✅
+          </li>
+          <li>
+            <strong>Сценарий 7:</strong> Очисти данные приложения в настройках
+            Android — ВСЕ cookie должны удалиться ❌
           </li>
         </ol>
       </div>
@@ -545,6 +605,16 @@
 
         if (window.WebViewDebug) {
           WebViewDebug.log("Set session cookie: " + value);
+        }
+      }
+
+      function setTemporaryCookie() {
+        const value = "temporary_" + Date.now();
+        document.cookie = `temporary_test=${value}; max-age=60; path=/`;
+        updateCookieDisplay();
+
+        if (window.WebViewDebug) {
+          WebViewDebug.log("Set temporary cookie (60s): " + value);
         }
       }
 
